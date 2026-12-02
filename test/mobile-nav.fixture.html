@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Фикстура: мобильная навигация</title>
+<link rel="stylesheet" href="../atlas.css">
+<link rel="stylesheet" href="../shell.css">
+<script src="../mobile-nav.js"></script>
+</head>
+<body>
+<div class="sidebar">
+  <div class="brand"><span class="brandmark">М</span><span>Машинские<small>Семейный атлас</small></span></div>
+  <p class="navcaption">Разделы</p>
+  <nav>
+    <button type="button" aria-pressed="true"><span>◎</span>Древо<small>48</small></button>
+    <button type="button" aria-pressed="false"><span>◉</span>Люди<small>212</small></button>
+    <button type="button" aria-pressed="false"><span>◌</span>Карта<small>9</small></button>
+    <button type="button" aria-pressed="false"><span>▤</span>Источники<small>64</small></button>
+    <div class="navdivider"></div>
+    <button type="button" aria-pressed="false"><span>✎</span>Исследования<small>5</small></button>
+    <div class="navdivider"></div>
+    <button type="button" aria-pressed="false"><span>⧗</span>Хронология<small>31</small></button>
+  </nav>
+  <div class="sidebottom">
+    <button type="button" data-appearance>Оформление</button>
+    <button type="button" data-share>Поделиться</button>
+    <a href="./research.html">Отчёт</a>
+    <button type="button" data-lock>Выйти</button>
+    <span class="private">Только для семьи</span>
+  </div>
+</div>
+
+<main>
+  <header class="masthead">
+    <div><p class="eyebrow">Семейный атлас</p><h1>Машинские</h1></div>
+    <p class="research-date">Обновлено<span>2 декабря</span></p>
+  </header>
+  <div class="topbar">
+    <label class="searchwrap"><span>⌕</span><input type="search" placeholder="Имя, место, год"></label>
+    <div class="switch"><button type="button" aria-pressed="true">Сетка</button><button type="button" aria-pressed="false">Список</button></div>
+  </div>
+  <div class="intro">
+    <p>Родственные связи по документам и устным записям. Нажмите карточку, чтобы открыть подробности.</p>
+    <div class="intro-count"><b>212</b><span>человек</span></div>
+  </div>
+  <div class="quickroutes">
+    <button type="button">Ветвь Тары</button>
+    <button type="button">Тюкалинск</button>
+    <button type="button" id="openCard">Открыть карточку</button>
+  </div>
+  <section class="chart">
+    <div class="chartbar">
+      <div class="legend"><span class="dot document"></span>Документ<span class="dot family"></span>Семья</div>
+      <label class="toggle"><input type="checkbox" checked>Связи</label>
+    </div>
+    <div id="viewport"><div class="map-controls"><div><button type="button">+</button><button type="button">−</button></div></div></div>
+    <div class="map-hint"><span>Перетащите карту</span><span>Масштаб</span></div>
+  </section>
+  <section id="cardlist" aria-label="Карточки"></section>
+  <div class="pagination"><button type="button">Назад</button><span>1 из 4</span><button type="button">Дальше</button></div>
+  <p class="footnote">Пример сноски для проверки.</p>
+</main>
+
+<aside id="detail" hidden aria-label="Карточка">
+  <div class="detailbar"><span>Карточка</span><button type="button">Закрыть</button></div>
+  <div id="detail-body">
+    <div class="detail-avatar">И</div>
+    <h2>Иван Машинский</h2>
+    <p class="detail-dates">1861 — 1923</p>
+    <p class="notice">Пример текста карточки для проверки жеста.</p>
+    <div class="fact"><strong>Место</strong><p>Тара, Омская губерния</p></div>
+  </div>
+</aside>
+
+<script>
+(function () {
+  window.__log = [];
+  function lbl(b) {
+    return Array.prototype.filter.call(b.childNodes, function (n) { return n.nodeType === 3; })
+      .map(function (n) { return n.textContent; }).join('').trim();
+  }
+  var navs = Array.prototype.slice.call(document.querySelectorAll('nav button'));
+  navs.forEach(function (b) {
+    b.addEventListener('click', function () {
+      navs.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      window.__log.push('nav:' + lbl(b));
+    });
+  });
+  document.querySelectorAll('.sidebottom button, .sidebottom a').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (a.tagName === 'A') e.preventDefault();
+      window.__log.push('act:' + lbl(a));
+    });
+  });
+  var d = document.getElementById('detail');
+  d.querySelector('.detailbar button').addEventListener('click', function () { d.hidden = true; });
+  document.getElementById('openCard').addEventListener('click', function () { d.hidden = false; });
+  var grid = document.getElementById('cardlist');
+  for (var i = 1; i <= 40; i++) {
+    var c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'listcard';
+    c.innerHTML = '<span class="person-top">Поколение ' + (i % 4 + 1) + '</span><strong>Родственник ' + i +
+      '</strong><span class="headline">Тюкалинск, запись ' + i + '</span>';
+    grid.appendChild(c);
+  }
+  setTimeout(function () { window.dispatchEvent(new CustomEvent('atlas-unlocked', { detail: {} })); }, 50);
+})();
+</script>
+</body>
+</html>
