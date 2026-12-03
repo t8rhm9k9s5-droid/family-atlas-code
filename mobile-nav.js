@@ -15,7 +15,7 @@
       '.mnav-i{flex:1 1 0;min-width:0;min-height:44px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:16px}',
       '.mnav-i.on,.mm-row.on{color:var(--accent,#245342);background:' + TINT + '}',
       '.mnav-g{display:block;height:20px;line-height:20px;font-size:18px;text-align:center}',
-      '.mnav-l{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}',
+      '.mnav-l{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11.5px;letter-spacing:-.1px}',
       'body.mnav-on .sidebar nav{display:none}',
       'body.mnav-on main{padding-bottom:calc(64px + 40px + env(safe-area-inset-bottom,0px))}',
       'body.mnav-on.mnav-detail #mnav{opacity:0;pointer-events:none}',
@@ -57,6 +57,12 @@
       [].forEach.call(c.querySelectorAll('span,small'), function (x) { x.remove(); });
       return c.textContent.replace(/\s+/g, ' ').trim();
     }
+    // короткая подпись для панели: слова, пока влезают ~11 знаков («Тара и Тарский уезд» → «Тара и»→«Тара»); полное — в aria-label
+    function short(t) {
+      var w = t.split(' '), r = w[0];
+      for (var i = 1; i < w.length && (r + ' ' + w[i]).length <= 11; i++) r += ' ' + w[i];
+      return r.replace(/\s+(и|в|на|с|по|из|к)$/i, '');
+    }
     function glyph(b) { var s = b.querySelector('span'); return s ? s.textContent.trim() : ''; }
     function act(list) {
       for (var i = 0; i < list.length; i++) if (list[i].getAttribute('aria-pressed') === 'true') return i;
@@ -70,7 +76,7 @@
       b.type = 'button';
       b.dataset.k = k;
       b.setAttribute('aria-label', text);
-      b.append(mk('span', 'mnav-g', g), mk('span', 'mnav-l', text));
+      b.append(mk('span', 'mnav-g', g), mk('span', 'mnav-l', short(text)));
       return b;
     }
     function build() {
